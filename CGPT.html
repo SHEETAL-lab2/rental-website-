@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MyShop — Premium Demo</title>
+  <style>
+    /* 1Cgpt.css — visual theme & layout (multicolour accents) */
+:root{
+  --bg:#fafafa;
+  --card:#ffffff;
+  --muted:#666;
+  --accent1: linear-gradient(90deg,#6a11cb,#2575fc); /* electronics */
+  --accent2: linear-gradient(90deg,#ff7a00,#ffb86b); /* furniture */
+  --accent3: linear-gradient(90deg,#ff416c,#ff4b2b); /* vehicles */
+  --glass: rgba(255,255,255,0.7);
+  --radius:14px;
+}
+
+/* Reset */
+*{box-sizing:border-box}
+html,body{height:100%; margin:0; font-family:Inter,system-ui,Arial,sans-serif; background:var(--bg); color:#222}
+a{color:inherit}
+
+/* Header */
+.app-header{
+  position:fixed; top:0; left:0; right:0; height:64px; display:flex; align-items:center; justify-content:space-between;
+  padding:10px 14px; background:linear-gradient(90deg,#1f2677,#0ea5e9); color:#fff; z-index:1000; box-shadow:0 6px 18px rgba(15,23,42,0.12)
+}
+.brand{display:flex; align-items:center; gap:10px}
+.brand-logo{width:40px; height:40px; border-radius:8px; object-fit:cover; background:#fff}
+.brand-name{font-weight:700; font-size:18px}
+.brand-tag{font-size:12px; opacity:0.9}
+.header-back{background:transparent; border:none; color:#fff; font-size:24px; margin-right:6px; display:none}
+.header-actions{display:flex; gap:8px; align-items:center}
+.icon-btn{background:rgba(255,255,255,0.12); border:none; color:#fff; padding:8px 10px; border-radius:8px}
+
+/* Welcome */
+.welcome-screen{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:900; background:linear-gradient(135deg,#fff1f2,#e2f0ff)}
+.welcome-content{max-width:760px; width:95%; text-align:center; padding:36px; border-radius:18px; background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.85)); box-shadow:0 20px 60px rgba(13,28,65,0.12)}
+.welcome-title{font-size:44px; margin:12px 0; color:#1f2937}
+.welcome-sub{color:var(--muted); margin-bottom:18px}
+.welcome-actions{display:flex; gap:12px; justify-content:center}
+.btn{padding:10px 16px; border-radius:12px; border:none; cursor:pointer; font-weight:600}
+.btn.primary{background:#fff; color:#ff5a7a}
+.btn.ghost{background:transparent; border:1px solid rgba(0,0,0,0.06)}
+.btn.gradient{background:linear-gradient(90deg,#6a11cb,#2575fc); color:#fff}
+.btn.outline{background:transparent; border:1px solid rgba(0,0,0,0.08)}
+.small-note{color:var(--muted); margin-top:12px}
+.anim-text {
+  opacity: 0;
+  transform: translateY(10px);
+  animation: fadeSlide 2s ease forwards;
+}
+
+@keyframes fadeSlide {
+  0% { opacity: 0; transform: translateY(10px); }
+  50% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+/* Main content offset for header */
+main#appMain{padding-top:84px; padding-bottom:84px; min-height:100vh}
+
+/* Page common */
+.page{display:none; padding:18px 14px}
+.page-body{max-width:980px; margin:0 auto}
+
+/* Center card */
+.center-card{width:100%; max-width:480px; margin:20px auto; background:var(--card); border-radius:16px; padding:18px; box-shadow: 0 10px 30px rgba(15,23,42,0.06); text-align:center}
+.card-title{margin:6px 0 8px 0}
+.card-sub{color:var(--muted); margin-bottom:14px}
+
+/* Login form */
+.login-form .input-wrap{margin-bottom:10px}
+.input-wrap input{width:100%; padding:12px 14px; border-radius:10px; border:1px solid #e6e6e6; font-size:15px}
+.password-wrap{position:relative}
+.eye-btn{position:absolute; right:8px; top:6px; background:transparent; border:none; font-size:18px; cursor:pointer}
+
+/* Categories */
+.categories{display:flex; gap:14px; flex-wrap:wrap; margin-top:8px}
+.category{position:relative; width:calc(33% - 12px); min-width:140px; height:140px; border-radius:12px; overflow:hidden; cursor:pointer; box-shadow:0 10px 28px rgba(16,24,40,0.06); display:flex; align-items:end}
+.category img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .35s}
+.category:hover img{transform:scale(1.08)}
+.category-label{position:relative; z-index:2; padding:10px 12px; color:#fff; font-weight:700; background:linear-gradient(180deg, rgba(0,0,0,0.2), rgba(0,0,0,0.35)); width:100%}
+
+/* category color accent */
+.card-electronics{background:linear-gradient(160deg, rgba(106,17,203,0.12), rgba(37,117,252,0.12))}
+.card-furniture{background:linear-gradient(160deg, rgba(255,122,0,0.12), rgba(255,184,107,0.12))}
+.card-vehicles{background:linear-gradient(160deg, rgba(255,65,108,0.12), rgba(255,75,43,0.12))}
+
+/* product grid & items */
+.section-sub, .page-title{margin-top:18px}
+.product-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; margin-top:12px}
+.product-card, .productItem{background:var(--card); border-radius:12px; padding:12px; box-shadow:0 8px 20px rgba(12,18,30,0.06); display:flex; gap:10px; align-items:center}
+.product-card img, .productItem img{width:92px; height:92px; object-fit:cover; border-radius:10px}
+.product-title{font-weight:700; margin-bottom:6px}
+.product-price{color:#0f172a; font-weight:700}
+
+/* profile */
+.profile-body{max-width:640px}
+.profile-header{display:flex; gap:14px; align-items:center}
+.profile-pic{width:96px; height:96px; border-radius:12px; object-fit:cover}
+.profile-info h3{margin:4px 0}
+.profile-actions{display:flex; gap:10px; margin-top:12px}
+.edit-profile-form input{display:block; width:100%; padding:10px; margin:8px 0; border-radius:8px; border:1px solid #e6e6e6}
+
+/* seller */
+.seller-wrap{display:flex; gap:18px; flex-wrap:wrap}
+.seller-form{flex:1 1 320px; min-width:280px; background:var(--card); padding:12px; border-radius:12px}
+.seller-products-list{flex:1 1 360px}
+.my-prod-card{background:var(--card); padding:10px; border-radius:10px; box-shadow:0 8px 20px rgba(12,18,30,0.05); margin-bottom:10px}
+
+/* single product detail */
+.single-product-card{background:var(--card); padding:16px; border-radius:14px; box-shadow:0 14px 36px rgba(11,16,26,0.08); max-width:760px; margin:20px auto}
+.single-product-card img{width:100%; border-radius:12px; margin-bottom:12px}
+.single-product-card .buy-row{display:flex; justify-content:space-between; align-items:center; gap:12px}
+
+/* bottom nav */
+.bottom-nav{position:fixed; bottom:12px; left:50%; transform:translateX(-50%); background:#fff; border-radius:40px; padding:8px; box-shadow:0 10px 30px rgba(6,12,30,0.12); display:flex; gap:8px; z-index:1000}
+.nav-btn{padding:10px 14px; border-radius:30px; border:none; background:transparent; cursor:pointer; color:#334155}
+.nav-btn.active{background:linear-gradient(90deg,#6a11cb,#2575fc); color:#fff; font-weight:700}
+
+/* responsive */
+@media (max-width:720px){
+  .categories{gap:10px}
+  .category{width:48%}
+  .brand-tag{display:none}
+  .brand-name{font-size:16px}
+  .welcome-title{font-size:34px}
+  .welcome-content{padding:22px}
+  .bottom-nav{width:92%}
+}
+  </style>
+</head>
+<body>
+
+  <!-- Header (persistent) -->
+  <header class="app-header">
+    <button id="headerBack" class="header-back" onclick="goBack()" aria-label="Back">←</button>
+    <div class="brand">
+      <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple112/v4/27/0a/bf/270abf70-91f5-e202-9703-33cfcd72caec/AppIcon-0-0-1x_U007emarketing-0-0-0-5-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/1200x630wa.png" alt="logo" class="brand-logo">
+      <div class="brand-text">
+        <div class="brand-name" id="brandName">RENT connected</div>
+        <div class="brand-tag">Rent smarter · Sell faster</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="headerCart" class="icon-btn" title="Cart">🛒</button>
+      <button id="headerMenu" class="icon-btn" title="Menu">☰</button>
+    </div>
+  </header>
+
+  <!-- Welcome Screen -->
+  <div id="welcomeScreen" class="screen welcome-screen">
+    <div class="welcome-content">
+      <div class="welcome-anim">
+        <svg viewBox="0 0 160 50" class="logo-anim">
+  <defs>
+    <linearGradient id="g1" x1="0" x2="1">
+      <stop offset="0" stop-color="#6a11cb"/>
+      <stop offset="1" stop-color="#2575fc"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" rx="10" width="160" height="50" fill="url(#g1)"></rect>
+
+  <!-- Animated text inside the box -->
+  <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle"
+        font-size="14" fill="white" class="anim-text">Welcome!</text>
+</svg>
+      </div>
+      <p class="welcome-sub">A premium marketplace — built to impress clients</p>
+
+      <div class="welcome-actions">
+        <button id="enterLogin" class="btn primary">Login</button>
+        <button id="enterSkip" class="btn ghost">Skip</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sections (only one visible at a time) -->
+  <main id="appMain">
+
+    <!-- LOGIN -->
+    <section id="loginPage" class="page">
+      <div class="center-card login-card">
+        <h2 class="card-title">Welcome back</h2>
+        <p class="card-sub">Sign in to continue — or Skip to explore</p>
+        <form id="loginForm" class="login-form" onsubmit="handleLogin(event)">
+          <div class="input-wrap">
+            <input id="username" type="text" placeholder="Name" required>
+          </div>
+          <div class="input-wrap">
+            <input id="mobile" type="tel" placeholder="Mobile number" required>
+          </div>
+          <div class="input-wrap">
+            <input id="address" type="text" placeholder="Address (optional)">
+          </div>
+          <div class="input-wrap password-wrap">
+            <input id="password" type="password" placeholder="Password" required>
+            <button type="button" class="eye-btn" onclick="togglePassword()" aria-label="Toggle password">👁️</button>
+          </div>
+          <button type="submit" class="btn gradient">Login</button>
+        </form>
+        <div class="small-note">Don't have an account? <a href="#" onclick="alert('Sign up later')">Sign up</a></div>
+      </div>
+    </section>
+
+    <!-- HOME -->
+    <section id="homePage" class="page">
+      <div class="page-body">
+        <h2 class="page-title">Categories</h2>
+        <div class="categories">
+          <div class="category card-electronics" onclick="openSubcategory('electronics')">
+            <img src="https://previews.123rf.com/images/damrongratta/damrongratta1911/damrongratta191100004/135077108-many-used-modern-electronic-gadgets-for-daily-use-on-white-floor-reuse-and-recycle-concept-top.jpg" alt="Electronics">
+            <div class="category-label">Electronics</div>
+          </div>
+
+          <div class="category card-furniture" onclick="openSubcategory('furniture')">
+            <img src="https://www.safestore.co.uk/MediaLibrary/UK/Files/dc/dcbdc686-7e08-42cf-8cff-19f303860640.jpg" alt="Furniture">
+            <div class="category-label">Furniture</div>
+          </div>
+
+          <div class="category card-vehicles" onclick="openSubcategory('vehicles')">
+            <img src="https://www.shutterstock.com/image-photo/orange-cargo-volvo-truck-white-260nw-2531835441.jpg" alt="Vehicles">
+            <div class="category-label">Vehicles</div>
+          </div>
+        </div>
+
+        <h3 class="section-sub">Trending Products</h3>
+        <div id="trendingList" class="product-grid"></div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="profilePage" class="page">
+      <div class="page-body profile-body">
+        <div class="profile-header">
+          <img id="profilePic" class="profile-pic" src="https://via.placeholder.com/100" alt="profile">
+          <div class="profile-info">
+            <h3 id="profileName">-</h3>
+            <p id="profileMobile">-</p>
+            <p id="profileAddress">-</p>
+          </div>
+        </div>
+
+        <div class="profile-actions">
+          <button class="btn" onclick="editProfile()">Edit Profile</button>
+          <button class="btn outline" onclick="switchToSeller()">Switch to Seller</button>
+          <button class="btn ghost" onclick="logout()">Logout</button>
+        </div>
+
+        <div id="editProfileForm" class="edit-profile-form" style="display:none">
+          <input id="newName" placeholder="Name">
+          <input id="newMobile" placeholder="Mobile">
+          <input id="newAddress" placeholder="Address">
+          <div class="form-actions">
+            <button class="btn gradient" onclick="saveProfile()">Save</button>
+            <button class="btn ghost" onclick="cancelEdit()">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUBCATEGORY -->
+    <section id="subcategoryPage" class="page">
+      <div class="page-body">
+        <h2 id="subCategoryTitle" class="page-title">Subcategories</h2>
+        <div id="subCategoryList" class="subcategory-grid"></div>
+      </div>
+    </section>
+
+    <!-- PRODUCT LIST -->
+    <section id="productListPage" class="page">
+      <div class="page-body">
+        <h2 id="productListTitle" class="page-title">Products</h2>
+        <div id="productList" class="product-grid"></div>
+      </div>
+    </section>
+
+    <!-- SINGLE PRODUCT -->
+    <section id="singleProductPage" class="page">
+      <div class="page-body single-body">
+        <div id="singleProductDetail" class="single-product-card"></div>
+      </div>
+    </section>
+
+    <!-- SELLER DASHBOARD -->
+    <section id="sellerPage" class="page">
+      <div class="page-body">
+        <h2 class="page-title">Seller Dashboard</h2>
+        <div class="seller-wrap">
+          <form id="sellerForm" onsubmit="addProductFromSeller(event)" class="seller-form">
+            <input id="sProdName" placeholder="Product name" required>
+            <select id="sProdCategory" onchange="populateSubcatsForSeller()" required>
+              <option value="">Select category</option>
+              <option value="electronics">Electronics</option>
+              <option value="furniture">Furniture</option>
+              <option value="vehicles">Vehicles</option>
+            </select>
+            <select id="sProdSub" required><option value="">Subcategory</option></select>
+            <input id="sProdPrice" type="number" placeholder="Price" required>
+            <textarea id="sProdDesc" placeholder="Description"></textarea>
+            <input id="sProdImage" type="file" accept="image/*" required>
+            <div class="form-actions">
+              <button type="submit" class="btn gradient">Add Product</button>
+              <button type="button" class="btn ghost" onclick="showPage('profilePage')">Back</button>
+            </div>
+          </form>
+
+          <div class="seller-products-list">
+            <h3>My Products</h3>
+            <div id="myProductsList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button id="navHome" class="nav-btn active" onclick="showPage('homePage')">Home</button>
+    <button id="navProfile" class="nav-btn" onclick="showPage('profilePage')">Profile</button>
+    <button id="navSeller" class="nav-btn" onclick="showPage('sellerPage')">Seller</button>
+  </nav>
+
+  <script>
+    /* 1Cgpt.js — logic for single-page flow, profile, seller, products, back stack */
+
+// --- App state & history stack ---
+const pageOrder = ['welcomeScreen','loginPage','homePage','profilePage','subcategoryPage','productListPage','singleProductPage','sellerPage'];
+let pageHistory = [];
+
+// --- Data storage keys ---
+const PROFILE_KEY = 'cgpt_profile';
+const PRODUCTS_KEY = 'cgpt_products';
+
+// --- Subcategory definitions (with images) ---
+const SUBCATS = {
+  electronics: [
+    {id:'laptops', name:'Laptops', img:'https://via.placeholder.com/160?text=Laptops'},
+    {id:'phones', name:'Phones', img:'https://via.placeholder.com/160?text=Phones'},
+    {id:'cameras', name:'Cameras', img:'https://via.placeholder.com/160?text=Cameras'},
+    {id:'speakers', name:'Speakers', img:'https://via.placeholder.com/160?text=Speakers'}
+  ],
+  furniture: [
+    {id:'tables', name:'Tables', img:'https://via.placeholder.com/160?text=Tables'},
+    {id:'cots', name:'Cots', img:'https://via.placeholder.com/160?text=Cots'},
+    {id:'sofas', name:'Sofas', img:'https://via.placeholder.com/160?text=Sofas'},
+    {id:'chairs', name:'Chairs', img:'https://via.placeholder.com/160?text=Chairs'}
+  ],
+  vehicles: [
+    {id:'bikes', name:'Bikes', img:'https://via.placeholder.com/160?text=Bikes'},
+    {id:'cars', name:'Cars', img:'https://via.placeholder.com/160?text=Cars'},
+    {id:'autos', name:'Autos', img:'https://via.placeholder.com/160?text=Autos'},
+    {id:'vans', name:'Vans', img:'https://via.placeholder.com/160?text=Vans'}
+  ]
+};
+
+// --- Helper: show page with history push & header/back visibility ---
+function showPage(pageId, options = {}) {
+  document.querySelectorAll('.page, .welcome-screen').forEach(el => el.style.display = 'none');
+  const el = document.getElementById(pageId);
+  if (!el) return;
+  el.style.display = (pageId === 'welcomeScreen') ? 'flex' : 'block';
+
+  // header back visibility: show when not home/login/welcome/profile
+  const headerBack = document.getElementById('headerBack');
+  const hideBackOn = ['homePage','loginPage','welcomeScreen','profilePage','sellerPage'];
+  headerBack.style.display = hideBackOn.includes(pageId) ? 'none' : 'inline-block';
+
+  // bottom nav active state
+  document.querySelectorAll('.nav-btn').forEach(n=>n.classList.remove('active'));
+  if (pageId === 'homePage') document.getElementById('navHome').classList.add('active');
+  if (pageId === 'profilePage') document.getElementById('navProfile').classList.add('active');
+  if (pageId === 'sellerPage') document.getElementById('navSeller').classList.add('active');
+
+  // push to history stack (avoid duplicate last)
+  if (!options.skipHistory) {
+    const last = pageHistory[pageHistory.length - 1];
+    if (last !== pageId) pageHistory.push(pageId);
+    // push state to browser history so hardware back won't exit
+    try { history.pushState({page:pageId}, '', '#'+pageId); } catch(e){}
+  }
+}
+
+// Back function
+function goBack() {
+  if (pageHistory.length > 1) {
+    pageHistory.pop();
+    const prev = pageHistory[pageHistory.length - 1];
+    showPage(prev, {skipHistory:true});
+  } else {
+    // if no history left, go to home instead of exiting
+    showPage('homePage', {skipHistory:true});
+  }
+}
+
+// Intercept browser back (Android hardware) to navigate inside app
+window.addEventListener('popstate', (e) => {
+  // prevent leaving app: show last in stack or home
+  if (pageHistory.length > 1) {
+    goBack();
+  } else {
+    showPage('homePage', {skipHistory:true});
+  }
+});
+
+// --- Password toggle ---
+function togglePassword(){
+  const p = document.getElementById('password');
+  if (!p) return;
+  p.type = p.type === 'password' ? 'text' : 'password';
+}
+
+// --- Profile (login/skip/save/load) ---
+function handleLogin(e){
+  e.preventDefault();
+  const name = document.getElementById('username').value.trim();
+  const mobile = document.getElementById('mobile').value.trim();
+  const address = document.getElementById('address').value.trim();
+  const pwd = document.getElementById('password').value.trim();
+  if (!name || !mobile || !pwd) { alert('Please fill required fields'); return; }
+
+  const profile = { name, mobile, address };
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  loadProfile();
+  showPage('homePage');
+}
+
+function skipLogin(){
+  localStorage.removeItem(PROFILE_KEY);
+  loadProfile();
+  showPage('homePage');
+}
+
+function loadProfile(){
+  const raw = localStorage.getItem(PROFILE_KEY);
+  if (!raw) {
+    document.getElementById('profileName').innerText = '-';
+    document.getElementById('profileMobile').innerText = '-';
+    document.getElementById('profileAddress').innerText = '-';
+    return;
+  }
+  const p = JSON.parse(raw);
+  document.getElementById('profileName').innerText = p.name || '-';
+  document.getElementById('profileMobile').innerText = p.mobile || '-';
+  document.getElementById('profileAddress').innerText = p.address || '-';
+}
+
+function editProfile(){
+  const f = document.getElementById('editProfileForm');
+  f.style.display = 'block';
+  const raw = localStorage.getItem(PROFILE_KEY);
+  if (raw) {
+    const p = JSON.parse(raw);
+    document.getElementById('newName').value = p.name || '';
+    document.getElementById('newMobile').value = p.mobile || '';
+    document.getElementById('newAddress').value = p.address || '';
+  }
+}
+function saveProfile(){
+  const n = document.getElementById('newName').value.trim();
+  const m = document.getElementById('newMobile').value.trim();
+  const a = document.getElementById('newAddress').value.trim();
+  if (!n || !m) { alert('Name and mobile required'); return; }
+  const profile = { name:n, mobile:m, address:a };
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  loadProfile();
+  document.getElementById('editProfileForm').style.display = 'none';
+}
+function cancelEdit(){ document.getElementById('editProfileForm').style.display = 'none' }
+function logout(){ localStorage.removeItem(PROFILE_KEY); loadProfile(); showPage('homePage') }
+
+// --- Subcategory handling ---
+function openSubcategory(cat){
+  // set title & list
+  document.getElementById('subCategoryTitle').innerText = cat[0].toUpperCase()+cat.slice(1);
+  const container = document.getElementById('subCategoryList');
+  container.innerHTML = '';
+  const arr = SUBCATS[cat] || [];
+  arr.forEach(s=>{
+    const div = document.createElement('div');
+    div.className = 'subItem productItem';
+    div.innerHTML = `<img src="${s.img}" alt="${s.name}"><div><div class="product-title">${s.name}</div><div class="product-price">${cat}</div></div>`;
+    div.onclick = ()=> openProductList(cat, s.id, s.name);
+    container.appendChild(div);
+  });
+  showPage('subcategoryPage');
+}
+
+// --- Product list (shows demo + seller products for that subcategory) ---
+function openProductList(cat, subId, subName){
+  document.getElementById('productListTitle').innerText = subName;
+  const list = document.getElementById('productList');
+  list.innerHTML = '';
+
+  // demo items
+  for (let i=1;i<=3;i++){
+    const div = document.createElement('div');
+    div.className = 'productItem';
+    div.innerHTML = `<img src="https://via.placeholder.com/120?text=${subName}+${i}" alt=""><div><div class="product-title">${subName} ${i}</div><div class="product-price">₹${i*10000}</div><div class="muted">Seller: Demo Store</div></div>`;
+    div.onclick = ()=> openSingleProduct({name:`${subName} ${i}`, price:i*10000, img:`https://via.placeholder.com/400?text=${subName}+${i}`, seller:{name:'Demo Store', mobile:'0000000000', address:'Demo Addr'}});
+    list.appendChild(div);
+  }
+
+  // add seller products from storage that match category & subcategory
+  const products = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || '[]');
+  products.filter(p => p.category === cat && p.subcategory === subId).forEach(p=>{
+    const div = document.createElement('div');
+    div.className = 'productItem';
+    div.innerHTML = `<img src="${p.image}" alt=""><div><div class="product-title">${p.name}</div><div class="product-price">₹${p.price}</div><div class="muted">Seller: ${p.sellerName}</div></div>`;
+    div.onclick = ()=> openSingleProduct(p);
+    list.appendChild(div);
+  });
+
+  showPage('productListPage');
+}
+
+// --- Single product view ---
+function openSingleProduct(product){
+  const out = document.getElementById('singleProductDetail');
+  out.innerHTML = '';
+  const img = document.createElement('img'); img.src = product.image || 'https://via.placeholder.com/500';
+  const title = document.createElement('h3'); title.innerText = product.name;
+  const price = document.createElement('div'); price.className='product-price'; price.innerText = `₹${product.price}`;
+  const desc = document.createElement('p'); desc.innerText = product.description || 'No description';
+  const seller = document.createElement('div'); seller.className='muted'; seller.innerText = `Seller: ${product.sellerName || 'Unknown'} • ${product.sellerMobile || ''} • ${product.sellerAddress || ''}`;
+  const buyRow = document.createElement('div'); buyRow.className='buy-row';
+  const orderBtn = document.createElement('button'); orderBtn.className='btn gradient'; orderBtn.innerText='Order Now';
+  orderBtn.onclick = ()=> { alert('Order placed! (demo)'); showPage('homePage'); };
+  buyRow.appendChild(price); buyRow.appendChild(orderBtn);
+
+  out.appendChild(img); out.appendChild(title); out.appendChild(desc); out.appendChild(seller); out.appendChild(buyRow);
+  showPage('singleProductPage');
+}
+
+// --- Seller: subcategory populate & add product (with image) ---
+function populateSubcatsForSeller(){
+  const cat = document.getElementById('sProdCategory').value;
+  const el = document.getElementById('sProdSub');
+  el.innerHTML = '<option value="">Select Subcategory</option>';
+  (SUBCATS[cat]||[]).forEach(s => {
+    const o = document.createElement('option'); o.value = s.id; o.innerText = s.name; el.appendChild(o);
+  });
+}
+
+function addProductFromSeller(e){
+  e.preventDefault();
+  const name = document.getElementById('sProdName').value.trim();
+  const category = document.getElementById('sProdCategory').value;
+  const sub = document.getElementById('sProdSub').value;
+  const price = document.getElementById('sProdPrice').value;
+  const desc = document.getElementById('sProdDesc').value;
+  const file = document.getElementById('sProdImage').files[0];
+  if (!name || !category || !sub || !price || !file) { alert('Please fill all fields'); return; }
+
+  // read file as base64 and save
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    const imageData = ev.target.result;
+    const seller = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
+    const product = { id:Date.now(), name, category, subcategory:sub, price, description:desc, image:imageData,
+      sellerName: seller.name || 'Seller', sellerMobile: seller.mobile || '', sellerAddress: seller.address || '' };
+    const arr = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || '[]');
+    arr.push(product);
+    localStorage.setItem(PRODUCTS_KEY, JSON.stringify(arr));
+    renderSellerProducts();
+    e.target.reset();
+    alert('Product added');
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderSellerProducts(){
+  const container = document.getElementById('myProductsList');
+  container.innerHTML = '';
+  const arr = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || '[]');
+  const seller = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
+  const my = arr.filter(p => (seller.name && p.sellerName === seller.name) || !seller.name);
+  my.forEach(p=>{
+    const div = document.createElement('div'); div.className='my-prod-card';
+    div.innerHTML = `<div style="display:flex;gap:10px;align-items:center">
+      <img src="${p.image}" style="width:92px;height:70px;object-fit:cover;border-radius:8px">
+      <div style="flex:1">
+        <div style="font-weight:700">${p.name}</div>
+        <div style="color:#666">₹${p.price} • ${p.subcategory}</div>
+        <div style="margin-top:8px"><button class="btn outline" onclick='editProduct(${p.id})'>Edit</button> <button class="btn ghost" onclick='deleteProduct(${p.id})'>Delete</button></div>
+      </div>
+    </div>`;
+    container.appendChild(div);
+  });
+}
+
+function deleteProduct(id){
+  if (!confirm('Delete product?')) return;
+  let arr = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || '[]');
+  arr = arr.filter(p => p.id !== id);
+  localStorage.setItem(PRODUCTS_KEY, JSON.stringify(arr));
+  renderSellerProducts();
+}
+
+function editProduct(id){
+  alert('Edit from seller page not implemented in this demo. You can remove and re-add product.');
+}
+
+// --- initialize / event wiring ---
+document.addEventListener('DOMContentLoaded', function(){
+  // wire welcome buttons
+  document.getElementById('enterLogin').addEventListener('click', ()=> {
+    document.getElementById('welcomeScreen').style.display = 'none';
+    showPage('loginPage');
+  });
+  document.getElementById('enterSkip').addEventListener('click', ()=> {
+    document.getElementById('welcomeScreen').style.display = 'none';
+    skipLogin();
+  });
+
+  // bottom nav
+  document.getElementById('navHome').addEventListener('click', ()=> showPage('homePage'));
+  document.getElementById('navProfile').addEventListener('click', ()=> showPage('profilePage'));
+  document.getElementById('navSeller').addEventListener('click', ()=> showPage('sellerPage'));
+
+  // load initial
+  loadProfile();
+  renderSellerProducts();
+  renderTrending();
+
+  // show home by default (but first show welcome screen)
+  pageHistory = ['welcomeScreen'];
+  // protect back-button leaving: push a state
+  try { history.replaceState({page:'welcomeScreen'}, '', '#welcomeScreen'); } catch(e){}
+});
+
+// render some demo trending
+function renderTrending(){
+  const el = document.getElementById('trendingList'); el.innerHTML = '';
+  const demos = [
+    {name:'Smartphone X', price:19999, img:'https://via.placeholder.com/300?text=Phone'},
+    {name:'Office Chair', price:4999, img:'https://via.placeholder.com/300?text=Chair'},
+    {name:'Sport Bike', price:79999, img:'https://via.placeholder.com/300?text=Bike'}
+  ];
+  demos.forEach(d=>{
+    const card = document.createElement('div'); card.className = 'product-card';
+    card.innerHTML = `<img src="${d.img}"><div style="flex:1"><div class="product-title">${d.name}</div><div class="product-price">₹${d.price}</div></div>`;
+    card.onclick = ()=> openSingleProduct({name:d.name, price:d.price, image:d.img, description:'Demo product', sellerName:'Demo'});
+    el.appendChild(card);
+  });
+}
+
+// open seller page (switch to seller)
+function switchToSeller(){
+  // if no profile data, prompt to login first
+  const raw = localStorage.getItem(PROFILE_KEY);
+  if (!raw) { alert('Please login first to use seller features.'); showPage('loginPage'); return; }
+  showPage('sellerPage');
+  renderSellerProducts();
+}
+
+// small helper to show page explicitly (e.g. calls from HTML)
+function openHome(){ showPage('homePage'); }
+
+// Expose skipLogin to welcome skip
+window.skipLogin = skipLogin;
+window.handleLogin = handleLogin;
+window.togglePassword = togglePassword;
+window.showPage = showPage;
+window.goBack = goBack;
+window.editProfile = editProfile;
+window.saveProfile = saveProfile;
+window.cancelEdit = cancelEdit;
+window.logout = logout;
+window.openSubcategory = openSubcategory;
+window.openProductList = openProductList;
+window.openSingleProduct = openSingleProduct;
+window.addProductFromSeller = addProductFromSeller;
+window.renderSellerProducts = renderSellerProducts;
+  </script>
+</body>
+</html>
